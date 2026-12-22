@@ -974,8 +974,13 @@ final class Screen: LoomRuntimeDelegate {
 
     func pinch(_ p: CGPoint, by magnification: Double, _ phase: Pinch) {
         if phase == .began {
-            pinchedChild = child(p)
-            pinched = pinchedChild == nil && runtime.pinchHandlers ? magnified(at: p) : nil
+            if let target = pointerMagnifier {
+                pinchedChild = pressedChild
+                pinched = pinchedChild == nil ? target : nil
+            } else {
+                pinchedChild = child(p)
+                pinched = pinchedChild == nil && runtime.pinchHandlers ? magnified(at: p) : nil
+            }
         }
         let over = phase == .ended || phase == .cancelled
         defer { if over { (pinched, pinchedChild) = (nil, nil) } }
@@ -985,8 +990,15 @@ final class Screen: LoomRuntimeDelegate {
         loom_host_redraw()
     }
 
+    private var pointerMagnifier: Element? {
+        if let pressedChild { return pressedChild.pointerMagnifier }
+        for case let e? in [gesture?.element, pressing] where !e.style.disabled && e.style.onMagnify != nil {
+            return e
+        }
+        return nil
+    }
+
     private func magnified(at p: CGPoint) -> Element? {
-        if let pressing, pressing.style.onMagnify != nil { return pressing }
         guard let e = hit(p, { $0.style.onMagnify != nil && !$0.style.disabled })?.element, !yields(e, at: p) else { return nil }
         return e
     }
