@@ -541,7 +541,8 @@ final class Screen: LoomRuntimeDelegate {
         tooltips.dismiss()
         if let menu = painter.menu {
             pressStart = p
-            if !menu.frame.contains(p) { painter.menu = nil }
+            if menu.frame.contains(p) { painter.menu?.pressedInside = true }
+            else { painter.menu = nil }
             return loom_host_redraw()
         }
         guard parent != nil || CGRect(origin: .zero, size: size).contains(p) else { return }
@@ -643,7 +644,7 @@ final class Screen: LoomRuntimeDelegate {
 
     func up(_ p: CGPoint, button: UInt32, clicks: Int, modifiers: UInt32) {
         if let menu = painter.menu {
-            if menu.frame.contains(pressStart) || hypot(p.x - pressStart.x, p.y - pressStart.y) > 4, let command = menu.command(at: p) { choose(command) }
+            if menu.pressedInside || hypot(p.x - pressStart.x, p.y - pressStart.y) > 4, let command = menu.command(at: p) { choose(command) }
             return
         }
         if let child = pressedChild {
