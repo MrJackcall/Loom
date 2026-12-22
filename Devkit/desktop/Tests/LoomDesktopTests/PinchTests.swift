@@ -93,6 +93,28 @@ final class PinchTests: XCTestCase {
         XCTAssertEqual(events, ["parent false", "parent true"])
     }
 
+    func testADragCannotTakeANewPinchWhenItBecomesBusyOrDisabled() throws {
+        for modifier in ["busy", "disabled"] {
+            let screen = try open("""
+            state locked = false
+            VStack(spacing: 0) {
+                Rect().frame(width: 200, height: 100).onDrag { locked = true }.onMagnify { emit("top") }.\(modifier)(locked)
+                Rect().frame(width: 200, height: 100).onMagnify { emit("bottom") }
+            }
+            """)
+            screen.frame(size, scale: 1, time: 0)
+            let away = CGPoint(x: 20, y: 150)
+            screen.down(CGPoint(x: 20, y: 50), button: 0, clicks: 1, modifiers: 0)
+            screen.move(away, held: true)
+            screen.frame(size, scale: 1, time: 0.1)
+            screen.pinch(away, by: 0, .began)
+            screen.pinch(away, by: 0, .ended)
+            screen.up(away, button: 0, clicks: 1, modifiers: 0)
+            XCTAssertEqual(events, ["bottom", "bottom"], modifier)
+            events = []
+        }
+    }
+
     func testAControlAboveTakesThePinchFromAViewThatYields() throws {
         let screen = try open("""
         ZStack { Rect().frame(width: 200, height: 200).onMagnify { emit("pinch") }.yieldsToControls(); Rect().frame(width: 60, height: 60).onTap { emit("tap") } }

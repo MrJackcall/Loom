@@ -992,7 +992,7 @@ final class Screen: LoomRuntimeDelegate {
 
     private var pointerMagnifier: Element? {
         if let pressedChild { return pressedChild.pointerMagnifier }
-        for case let e? in [gesture?.element, pressing] where !e.style.disabled && e.style.onMagnify != nil {
+        for case let e? in [gesture?.element, pressing] where !e.style.disabled && !isBusy(e) && e.style.onMagnify != nil {
             return e
         }
         return nil
