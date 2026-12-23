@@ -49,9 +49,10 @@ struct HostedPaintOrder {
         let wanted = hosted.sorted { $0.rank < $1.rank }
         let members = Set(wanted.map { ObjectIdentifier($0.view) })
         let slots = current.indices.filter { members.contains(ObjectIdentifier(current[$0])) }
-        guard zip(slots, wanted).contains(where: { current[$0.0] !== $0.1.view }) else { return nil }
+        let indices = 0..<min(slots.count, wanted.count)
+        guard indices.contains(where: { current[slots[$0]] !== wanted[$0].view }) else { return nil }
         var ordered = current
-        for (slot, item) in zip(slots, wanted) { ordered[slot] = item.view }
+        for index in indices { ordered[slots[index]] = wanted[index].view }
         return ordered
     }
 }
