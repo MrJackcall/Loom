@@ -10,8 +10,8 @@ ZStack {
     Rect().fill("#e07b36").frame(width: 40, height: 80)
     Rect().frame(width: 120, height: 80)BACKDROP
     Rect().fill("#ffffff66").frame(width: 120, height: 12)
-    Path("M0 0 L32 0 L16 32 Z").fill("#00000000").frame(width: 32, height: 32)OUTLINE
     Segments(titles: ["A", "B"], binding: $tab).frame(width: 96, height: 32)BACKDROP
+    Path("M0 0 L32 0 L16 32 Z").fill("#00000000").frame(width: 32, height: 32)OUTLINE
 }
 """
 
